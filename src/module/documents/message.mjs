@@ -143,19 +143,19 @@ export default class SkyfallChatMessage extends ChatMessage {
 			switch (key) {
 				case 'hp':
 					const hp = foundry.utils.getProperty(actor, 'system.resources.hp');
-					updateData['system.resources.hp.value'] = hp.value - resource;
+					if (hp) updateData['system.resources.hp.value'] = hp.value - resource;
 					break;
 				case 'ep':
 					const ep = foundry.utils.getProperty(actor, 'system.resources.ep');
-					updateData['system.resources.ep.value'] = ep.value - resource;
+					if (ep) updateData['system.resources.ep.value'] = ep.value - resource;
 					break;
 				case 'catharsis':
 					const catharsis = foundry.utils.getProperty(actor, 'system.resources.catharsis');
-					updateData['system.resources.catharsis.value'] = catharsis.value - resource;
+					if (catharsis) updateData['system.resources.catharsis.value'] = catharsis.value - resource;
 					break;
 				case 'shadow':
 					const shadow = foundry.utils.getProperty(actor, 'system.resources.shadow');
-					updateData['system.resources.shadow.value'] = shadow.value - resource;
+					if (shadow) updateData['system.resources.shadow.value'] = shadow.value - resource;
 					break;
 				case 'cunning':
 				case 'knowledge':

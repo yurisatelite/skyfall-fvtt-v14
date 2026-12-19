@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 1.1.2
+- Corrigido: usar habilidade de uma criatura (sem PE, catarse ou sombra) gerava erro e interrompia o gasto de recursos.
+
 ## 1.1.1
 - Corrigido: a 1.1.0 nao carregava no Foundry v13. No v13 o sistema volta a usar exatamente o formato original dos efeitos.
 - Foundry v14. Corrigido: formulas e condicoes dos efeitos (`@`, `_`, `?`) nao eram aplicadas.
