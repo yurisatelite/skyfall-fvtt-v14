@@ -891,6 +891,7 @@ export default class Ability extends foundry.abstract.TypeDataModel {
 		return [{
 			t: this.target.shape,
 			distance: this.target.length,
+			width: this.target.width,
 		}]
 	}
 

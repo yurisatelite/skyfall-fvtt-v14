@@ -1,3 +1,4 @@
+import { IS_V14 } from "../helpers/compat-v14.mjs";
 
 export default class SkyfallChatMessage extends ChatMessage {
 
@@ -419,6 +420,7 @@ export default class SkyfallChatMessage extends ChatMessage {
 			line: 'square',
 		}
 		if (!templates) return;
+		if (IS_V14) return this.#placeRegion(templates);
 		const templateData = {
 			t: templates[templates.t],
 			user: game.user.id,
@@ -448,6 +450,41 @@ export default class SkyfallChatMessage extends ChatMessage {
 		// }
 	}
 
+
+	/**
+	 * Foundry v14: areas de efeito sao Regioes no lugar de MeasuredTemplates.
+	 * @param {{t: string, distance: number, width: number}} template
+	 */
+	async #placeRegion({ t, distance, width }) {
+		if (!canvas.ready || !distance) return;
+		const px = canvas.dimensions.distancePixels;
+		const size = distance * px;
+		const thickness = (width || canvas.grid.distance) * px;
+		const origin = { x: 0, y: 0 };
+		let shape;
+		switch (SYSTEM.areaTargets[t]?.t) {
+			case "cone":
+				shape = { type: "cone", ...origin, radius: size, angle: 54, rotation: 0 };
+				break;
+			case "rect":
+				if (t === "wall") shape = { type: "line", ...origin, length: size, width: thickness, rotation: 0 };
+				else shape = { type: "rectangle", ...origin, width: size, height: size, anchorX: 0.5, anchorY: 0.5, rotation: 0 };
+				break;
+			case "line":
+				shape = { type: "line", ...origin, length: size, width: thickness, rotation: 0 };
+				break;
+			default:
+				shape = { type: "circle", ...origin, radius: size };
+		}
+		return canvas.regions.placeRegion({
+			name: this.system.item?.name || game.i18n.localize("DOCUMENT.Region"),
+			color: game.user.color?.css,
+			shapes: [shape],
+			levels: canvas.level ? [canvas.level.id] : [],
+			displayMeasurements: true,
+			visibility: CONST.REGION_VISIBILITY.ALWAYS,
+		});
+	}
 
 	/* -------------------------------------------- */
 	/*  System Methods                              */

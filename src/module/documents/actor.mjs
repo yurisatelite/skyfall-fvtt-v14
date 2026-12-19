@@ -36,8 +36,8 @@ export default class SkyfallActor extends Actor {
 	/* -------------------------------------------- */
 
 	/** @inheritDoc */
-	applyActiveEffects() {
-		super.applyActiveEffects();
+	applyActiveEffects(phase) {
+		return super.applyActiveEffects(phase);
 	}
 	/**
 	 * Override getRollData() that's supplied to rolls.

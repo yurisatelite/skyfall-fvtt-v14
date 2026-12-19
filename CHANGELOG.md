@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.1.1
+- Corrigido: a 1.1.0 nao carregava no Foundry v13. No v13 o sistema volta a usar exatamente o formato original dos efeitos.
+- Foundry v14. Corrigido: formulas e condicoes dos efeitos (`@`, `_`, `?`) nao eram aplicadas.
+- Foundry v14. Corrigido: efeitos permanentes eram tratados como temporarios e as Modificacoes sumiam da lista.
+- Foundry v14. Corrigido: janela de edicao de efeito, campo de descritores e posicionamento de area (agora Regioes).
+- Foundry v14. Efeitos importados do v13 preservam as mudancas das Modificacoes.
+- ATENCAO: um mundo do v13 precisa passar por `tools/preparar-mundo-v14.mjs` (em uma copia) ANTES de abrir no v14. Sem isso a conversao do Foundry apaga as mudancas das Modificacoes.
+
 ## 1.1.0 (v14)
 - Compatibilidade com Foundry VTT v14: efeitos ativos (`changes` com `type`/`phase`), mantendo o `mode` numerico usado pelo motor de modificacoes.
 - Ficha de Item. Aba de Aprimoramentos: biblioteca de Sigilos, botao de adicionar, custo em fragmentos e medidor de uso (ajustes locais).

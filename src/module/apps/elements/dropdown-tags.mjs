@@ -136,7 +136,12 @@ export default class HTMLDropDownTagsElement extends HTMLStringTagsElement {
 	/** @override */
 	_buildElements() {
 		
-		const [tags, input, button] = super._buildElements();
+		let [tags, input, button] = super._buildElements();
+		if ( !button ) { // Foundry v14 agrupa o campo e o botao em um unico elemento
+			const group = input;
+			input = group.querySelector("input");
+			button = group.querySelector("button");
+		}
 		this.#tags = tags;
 		this.#input = input;
 		this.#button = button;

@@ -1,7 +1,3 @@
-
-
-import { syncChangeModeType } from "./modification.mjs";
-
 export default class SkyfallEffectData extends (foundry.data.ActiveEffectTypeDataModel ?? foundry.abstract.TypeDataModel) {
 	/* -------------------------------------------- */
 	/*  Data Schema                                 */
@@ -13,7 +9,7 @@ export default class SkyfallEffectData extends (foundry.data.ActiveEffectTypeDat
 		const _fields = skyfall.data.fields;
 		
 		return {
-			...super.defineSchema(),
+			...(foundry.data.ActiveEffectTypeDataModel ? super.defineSchema() : {}),
 			specialDuration: new fields.StringField({
 				required: true,
 				blank:true,
@@ -54,11 +50,5 @@ export default class SkyfallEffectData extends (foundry.data.ActiveEffectTypeDat
 				label: "SKYFALL2.TranferMode",
 			}),
 		}
-	}
-
-	/** @inheritDoc */
-	static migrateData(source) {
-		if (Array.isArray(source?.changes)) source.changes.forEach(syncChangeModeType);
-		return super.migrateData?.(source) ?? source;
 	}
 }

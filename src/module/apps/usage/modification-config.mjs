@@ -1,6 +1,7 @@
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
 
+import { getChangeMode, getEffectChanges } from "../../helpers/compat-v14.mjs";
 import D20Roll from "../../dice/d20-roll.mjs";
 import SkyfallRoll from "../../dice/skyfall-roll.mjs";
 
@@ -436,10 +437,10 @@ export default class ModificationConfig extends HandlebarsApplicationMixin(Appli
 		const typeCls = SYSTEM.modification;
 		for (const modification of Object.values(modifications)) {
 			if (modification.apply == 0) continue;
-			const _changes = modification._effect.changes.map(i => {
+			const _changes = getEffectChanges(modification._effect).map(i => {
 				const change = {
 					original: i.key,
-					mode: i.mode,
+					mode: getChangeMode(i),
 					value: i.value,
 					priority: i.priority,
 					apply: modification.apply,

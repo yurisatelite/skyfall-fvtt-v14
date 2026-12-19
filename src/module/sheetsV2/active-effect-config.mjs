@@ -1,5 +1,4 @@
-const { DocumentSheetV2, HandlebarsApplicationMixin } = foundry.applications.api;
-const {ACTIVE_EFFECT_MODES} = CONST;
+import { IS_V14 } from "../helpers/compat-v14.mjs";
 /**
  * @import {ApplicationClickAction, ApplicationFormSubmission, ApplicationTab} from "../_types.mjs";
  */
@@ -20,7 +19,14 @@ export default class SkyfallActiveEffectConfig extends foundry.applications.shee
 	};
 	
 	/** @override */
-	static PARTS = {
+	static PARTS = IS_V14 ? {
+		header: {template: "systems/skyfall/templates/v2/effect/header.hbs"},
+		tabs: {template: "templates/generic/tab-navigation.hbs"},
+		details: {template: "systems/skyfall/templates/v2/effect/details.hbs", scrollable: [""]},
+		duration: {template: "systems/skyfall/templates/v2/effect/duration-v14.hbs"},
+		changes: super.PARTS.changes,
+		footer: {template: "templates/generic/form-footer.hbs"}
+	} : {
 		header: {template: "systems/skyfall/templates/v2/effect/header.hbs"},
 		tags: {template: "templates/generic/tab-navigation.hbs"},
 		details: {template: "systems/skyfall/templates/v2/effect/details.hbs"},
@@ -142,6 +148,8 @@ export default class SkyfallActiveEffectConfig extends foundry.applications.shee
 				fdObject['_descriptor'],
 				...fdObject['system.apply.descriptors']];
 		}
+		// O nucleo do v14 converte os valores das mudancas e descarta tipos desconhecidos.
+		if ( IS_V14 ) return super._processFormData(event, form, formData);
 		return foundry.utils.expandObject(formData.object);
 	}
 }

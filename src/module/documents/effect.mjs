@@ -1,3 +1,5 @@
+import { IS_V14, rescueRootChanges } from "../helpers/compat-v14.mjs";
+
 const TextEditor = foundry.applications.ux.TextEditor.implementation;
 const { renderTemplate } = foundry.applications.handlebars;
 export default class SkyfallEffect extends ActiveEffect {
@@ -11,6 +13,10 @@ export default class SkyfallEffect extends ActiveEffect {
 	 * @type {boolean}
 	 */
 	get isTemporary() {
+		if (IS_V14) {
+			const { value } = this.duration;
+			return !!this.system.specialDuration || (Number.isFinite(value) && (value > 0)) || (this.statuses.size > 0);
+		}
 		const duration = this.duration.seconds ?? (this.duration.rounds || this.duration.turns) ?? 0;
 		const special = this.system.specialDuration;
 		return special || (duration > 0) || (this.statuses.size > 0);
@@ -100,11 +106,12 @@ export default class SkyfallEffect extends ActiveEffect {
 
 	/** @override */
 	prepareBaseData() {
-
+		if (IS_V14) super.prepareBaseData();
 	}
 
 	/** @override */
 	prepareDerivedData() {
+		if (IS_V14) super.prepareDerivedData();
 		const actorData = this;
 		const systemData = actorData.system;
 		const flags = actorData.flags.skyfall || {};
@@ -238,6 +245,22 @@ export default class SkyfallEffect extends ActiveEffect {
 	/*  Methods                                     */
 	/* -------------------------------------------- */
 
+	/** @inheritDoc */
+	static migrateData(source, ...args) {
+		if (IS_V14) rescueRootChanges(source);
+		return super.migrateData(source, ...args);
+	}
+
+	/**
+	 * Foundry v14: substitui o metodo de instancia `apply`.
+	 * @inheritDoc
+	 */
+	static applyChange(targetDoc, change, options) {
+		if (change.effect?.applyRollData && !change.effect.applyRollData(change)) return {};
+		return super.applyChange(targetDoc, change, options);
+	}
+
+	/** Foundry v13 */
 	apply(actor, change) {
 		let allowed = this.applyRollData(change);
 		if (!allowed) return;
@@ -262,9 +285,10 @@ export default class SkyfallEffect extends ActiveEffect {
 			change.condition = Roll.replaceFormulaData(change.condition, parent.getRollData());
 			console.log("CHANGE CONDITION", change);
 		}
-		change.value = Roll.replaceFormulaData(change.value, parent.getRollData());
+		const isText = typeof change.value === "string";
+		if (isText) change.value = Roll.replaceFormulaData(change.value, parent.getRollData());
 		if (granparent.documentName == "Actor") {
-			change.value = Roll.replaceFormulaData(change.value, granparent.getRollData());
+			if (isText) change.value = Roll.replaceFormulaData(change.value, granparent.getRollData());
 			if (change.condition) {
 				change.condition = Roll.replaceFormulaData(change.condition, granparent.getRollData());
 				// Replace again for cases where we need the @@spellcasting attribute
@@ -281,6 +305,7 @@ export default class SkyfallEffect extends ActiveEffect {
 				change.key = change.key.replace('@', 'system.');
 			}
 		}
+		if (!isText) return true;
 		try {
 			const roll = new Roll(change.value);
 			if (roll.isDeterministic) change.value = roll.evaluateSync().total;

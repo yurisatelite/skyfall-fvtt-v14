@@ -1,3 +1,4 @@
+import { getEffectChanges, modeToType } from "../../helpers/compat-v14.mjs";
 import SkyfallRoll from "../../dice/skyfall-roll.mjs";
 const {
 	Coin, DiceTerm, Die, FateDie, FunctionTerm, NumericTerm, OperatorTerm, ParentheticalTerm, PoolTerm, RollTerm, StringTerm
@@ -82,7 +83,7 @@ export default class EffectModification {
 			default:
 				
 				
-				for (const _change of effect.changes) {
+				for (const _change of getEffectChanges(effect)) {
 					console.warn(_change, change);
 					if ( change.key != '*' && change.key != _change.key ) continue;
 					fn.call(this, _change, change);
@@ -101,9 +102,10 @@ export default class EffectModification {
 
 	static includeChange(effect, change) {
 		if (change.condition.flavor == effect.name) {
-			effect.changes.push({
+			getEffectChanges(effect).push({
 				key: change.key,
 				mode: change.mode,
+				type: modeToType(change.mode),
 				value: change.value,
 				priority: change.priority,
 			});
@@ -113,7 +115,7 @@ export default class EffectModification {
 	static applyToChange(_change, change) {
 		console.log('applyToChange');
 		console.log(_change, change);
-		const terms = SkyfallRoll.parse(_change.value);
+		const terms = SkyfallRoll.parse(String(_change.value));
 		console.log(terms);
 		if ( terms[0] instanceof NumericTerm ) {
 			_change.value = Number(_change.value);

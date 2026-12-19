@@ -1,0 +1,13 @@
+<section class="tab{{#if tab.active}} active{{/if}}" data-group="{{tab.group}}" data-tab="{{tab.id}}">
+    <fieldset>
+        <div class="form-group slim" data-duration>
+            <label for="{{rootId}}-duration.value">{{localize "EFFECT.DURATION.Label"}}</label>
+            <div class="form-fields">
+                {{formInput fields.duration.fields.value value=source.duration.value id=(concat rootId "-duration.value")}}
+                {{formInput fields.duration.fields.units value=source.duration.units id=(concat rootId "-duration.units") options=durationUnits}}
+            </div>
+        </div>
+        {{formGroup fields.duration.fields.expiry choices=expiryEvents value=source.duration.expiry rootId=rootId}}
+        {{formGroup systemFields.specialDuration value=system.specialDuration localize=true}}
+    </fieldset>
+</section>
