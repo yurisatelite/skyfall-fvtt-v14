@@ -1432,6 +1432,37 @@
       "Prefix": "Prefixo",
       "Sufix": "Sufixo"
     },
+    "IMBUEMENT": {
+      "EquipmentUpgrade": "Aprimoramento de equipamento",
+      "Workbench": "Bancada Arcana",
+      "WorkbenchHint": "Instale sigilos no equipamento e escolha quais devem consumir Fragmentos Arcanos.",
+      "CharacterFragments": "Fragmentos do personagem",
+      "AvailableFragments": "{amount} Fragmentos Arcanos disponíveis.",
+      "Overloaded": "Sobrecarga arcana: o limite do personagem foi ultrapassado.",
+      "UnboundHint": "Vincule o item a um personagem para acompanhar o limite de Fragmentos Arcanos.",
+      "PrefixSlots": "Espaços de prefixo",
+      "SuffixSlots": "Espaços de sufixo",
+      "DropOrChoose": "Arraste ou escolha abaixo",
+      "EmptyPrefix": "Solte um prefixo aqui",
+      "EmptySuffix": "Solte um sufixo aqui",
+      "Infused": "Imbuído",
+      "NotInfused": "Inativo",
+      "ToggleSigil": "Alternar imbuição de {name}",
+      "RemoveSigil": "Remover {name}",
+      "ActiveSummary": "{active} ativos · {fragments} fragmentos",
+      "Library": "Sigilário",
+      "LibrarySources": "Itens e compêndios acessíveis",
+      "LibraryHint": "Mostra somente sigilos compatíveis com este equipamento e disponíveis para o jogador.",
+      "NoDescription": "Sem descrição de efeito.",
+      "AddSigil": "Adicionar {name}",
+      "Add": "Adicionar",
+      "EmptyLibrary": "Nenhum outro sigilo compatível está disponível.",
+      "DragHint": "Também é possível arrastar sigilos ou uma pasta de sigilos para os espaços acima.",
+      "WorldItems": "Itens do mundo",
+      "Permanent": "Permanente",
+      "Recharge": "Recarregável",
+      "Unavailable": "Sigilo indisponível"
+    },
     "GUILD": {
       "Cunning": "Artifício",
       "CunningAbbr": "Art",
@@ -1682,9 +1713,12 @@
     },
     "ChangePriority": "Prioridade"
   },
-  "NOTIFICATION": {
-    "InvalidItemSigil": "Este Sígilo não é compatível com este item.",
-    "DuplicatedItemSigil": "O item já possuí o Sígilo",
+  "NOTIFICATIONS": {
+    "SigilDropOnActor": "Sígilos devem ser adicionados pela ficha do equipamento.",
+    "ConsumableNotFound": "Consumível não encontrado.",
+    "InvalidItemSigil": "Este sigilo não é compatível com este item.",
+    "DuplicatedItemSigil": "O item já possui este sigilo.",
+    "SomeInvalidItemSigils": "Alguns sigilos foram ignorados porque não são compatíveis com este item.",
     "NotEnougthResource": "Não há {resource} o suficiente.",
     "PathsLimitReached": "Limite de Trilhas alcançado",
     "NoActiveGM": "A Mestre precisa estar conectada para processar esta ação"

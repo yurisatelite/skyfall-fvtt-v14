@@ -342,13 +342,12 @@ export default class Character extends Creature {
 		const ability = this.abilities[this.fragments.abl]?.value ?? 0;
 		this.fragments.max = ability + (this.proficiency * 2);
 		const gear = this.parent.items.filter(i => i.system.equipped && i.system.attuned);
-		let uuids = gear.map(i => i.system.sigils);
-		uuids = uuids.reduce((acc, i) => acc.concat(i), []);
+		const uuids = gear.flatMap(i => i.system.sigils ?? []);
 		let fragment = 0;
 		for (const uuid of uuids) {
-			if (!uuid.parentUuid) continue;
+			if (!uuid?.parentUuid) continue;
 			const item = fromUuidSync(uuid.parentUuid);
-			if (!item.system.fragments.value) continue;
+			if (!item?.system.fragments.value) continue;
 			fragment += item.system.fragments.amount;
 		}
 		this.fragments.value = fragment;

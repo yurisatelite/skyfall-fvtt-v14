@@ -112,8 +112,12 @@ export default class PhysicalItemData extends foundry.abstract.TypeDataModel {
 	/* -------------------------------------------- */
 	get fragments () {
 		if ( !this.parent.isEmbedded ) return 0;
-		const fragments = this.sigils.map( i => fromUuidSync(i.parentUuid)).reduce((acc, i) => acc + i.system.fragments.amount, 0);
-		return fragments;
+		return (this.sigils ?? []).reduce((total, reference) => {
+			if (!reference.parentUuid) return total;
+			const sigil = fromUuidSync(reference.parentUuid);
+			if (!sigil?.system.fragments.value) return total;
+			return total + (Number(sigil.system.fragments.amount) || 0);
+		}, 0);
 	}
 
 	/** @inheritDoc */

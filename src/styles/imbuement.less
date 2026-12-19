@@ -1,0 +1,367 @@
+// Imbuement (sigils) tab styles
+.skyfall.sheet .window-content .item-upgrades {
+  --imbuement-blue-950: #0b1726;
+  --imbuement-blue-900: #10243a;
+  --imbuement-blue-800: #173451;
+  --imbuement-blue-700: #235070;
+  --imbuement-blue-100: #dceaf2;
+  --imbuement-orange: #e17b32;
+  --imbuement-orange-dark: #a84d1e;
+  --imbuement-line: #42627a;
+  --imbuement-muted: #a8bdcb;
+  color: var(--imbuement-blue-100);
+  gap: 10px;
+  padding: 2px;
+}
+.skyfall.sheet .window-content .item-upgrades *,
+.skyfall.sheet .window-content .item-upgrades h2,
+.skyfall.sheet .window-content .item-upgrades h3,
+.skyfall.sheet .window-content .item-upgrades p,
+.skyfall.sheet .window-content .item-upgrades small,
+.skyfall.sheet .window-content .item-upgrades strong,
+.skyfall.sheet .window-content .item-upgrades span {
+  color: inherit;
+}
+.skyfall.sheet .window-content .item-upgrades .imbuement-heading {
+  align-items: flex-end;
+  background: var(--imbuement-blue-950);
+  border: 1px solid var(--imbuement-line);
+  border-top: 2px solid var(--imbuement-orange);
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 10px 12px;
+}
+.skyfall.sheet .window-content .item-upgrades .imbuement-heading h2,
+.skyfall.sheet .window-content .item-upgrades .imbuement-heading p {
+  margin: 0;
+}
+.skyfall.sheet .window-content .item-upgrades .imbuement-heading h2 {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.skyfall.sheet .window-content .item-upgrades .imbuement-heading > p {
+  color: var(--imbuement-muted);
+  font-size: 0.75rem;
+  max-width: 260px;
+  text-align: right;
+}
+.skyfall.sheet .window-content .item-upgrades .imbuement-kicker {
+  color: var(--imbuement-orange);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.skyfall.sheet .window-content .item-upgrades .fragment-status {
+  background: var(--imbuement-blue-900);
+  border: 1px solid var(--imbuement-line);
+  border-left: 2px solid var(--imbuement-orange);
+  padding: 8px 10px;
+}
+.skyfall.sheet .window-content .item-upgrades .fragment-status .fragment-status-line {
+  display: flex;
+  justify-content: space-between;
+}
+.skyfall.sheet .window-content .item-upgrades .fragment-status h3,
+.skyfall.sheet .window-content .item-upgrades .fragment-status p {
+  margin: 0;
+}
+.skyfall.sheet .window-content .item-upgrades .fragment-status h3 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+.skyfall.sheet .window-content .item-upgrades .fragment-status p {
+  color: var(--imbuement-muted);
+  font-size: 0.7rem;
+  margin-top: 4px;
+}
+.skyfall.sheet .window-content .item-upgrades .fragment-status meter {
+  height: 8px;
+  width: 100%;
+}
+.skyfall.sheet .window-content .item-upgrades .fragment-status meter::-webkit-meter-bar {
+  background: var(--imbuement-blue-950);
+  border: 0;
+  border-radius: 0;
+}
+.skyfall.sheet .window-content .item-upgrades .fragment-status meter::-webkit-meter-optimum-value {
+  background: var(--imbuement-orange);
+}
+.skyfall.sheet .window-content .item-upgrades .fragment-status.is-overloaded {
+  border-left-color: #d84a3a;
+}
+.skyfall.sheet .window-content .item-upgrades .fragment-status.is-unbound {
+  color: var(--imbuement-muted);
+  margin: 0;
+}
+.skyfall.sheet .window-content .item-upgrades .imbuement-board {
+  background: var(--imbuement-blue-950);
+  border: 1px solid var(--imbuement-line);
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) 116px minmax(0, 1fr);
+  padding: 8px;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-slot-list {
+  background: var(--imbuement-blue-900);
+  border: 1px dashed var(--imbuement-line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  min-height: 144px;
+  padding: 6px;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-slot-heading {
+  border-bottom: 1px solid var(--imbuement-line);
+  display: flex;
+  flex-direction: column;
+  padding: 0 2px 5px;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-slot-heading span {
+  color: var(--imbuement-orange);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-slot-heading small {
+  color: var(--imbuement-muted);
+  font-size: 0.62rem;
+}
+.skyfall.sheet .window-content .item-upgrades .empty-sigil-slot {
+  align-items: center;
+  color: var(--imbuement-muted);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  font-size: 0.7rem;
+  gap: 5px;
+  justify-content: center;
+  text-align: center;
+}
+.skyfall.sheet .window-content .item-upgrades .empty-sigil-slot i {
+  color: var(--imbuement-orange);
+}
+.skyfall.sheet .window-content .item-upgrades .installed-sigil {
+  align-items: center;
+  background: var(--imbuement-blue-800);
+  border-left: 2px solid var(--imbuement-line);
+  display: grid;
+  gap: 5px;
+  grid-template-columns: 30px minmax(0, 1fr);
+  padding: 5px;
+}
+.skyfall.sheet .window-content .item-upgrades .installed-sigil > img {
+  border: 1px solid var(--imbuement-line);
+  height: 30px;
+  object-fit: cover;
+  width: 30px;
+}
+.skyfall.sheet .window-content .item-upgrades .installed-sigil.is-infused {
+  border-left-color: var(--imbuement-orange);
+}
+.skyfall.sheet .window-content .item-upgrades .installed-sigil.is-missing {
+  border-left-color: #d84a3a;
+}
+.skyfall.sheet .window-content .item-upgrades .installed-sigil-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.skyfall.sheet .window-content .item-upgrades .installed-sigil-copy strong {
+  font-size: 0.72rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.skyfall.sheet .window-content .item-upgrades .installed-sigil-copy small {
+  color: var(--imbuement-muted);
+  font-size: 0.6rem;
+}
+.skyfall.sheet .window-content .item-upgrades .installed-sigil-actions {
+  display: flex;
+  gap: 4px;
+  grid-column: 1 / -1;
+}
+.skyfall.sheet .window-content .item-upgrades .installed-sigil-actions button {
+  background: var(--imbuement-blue-950);
+  border: 1px solid var(--imbuement-line);
+  border-radius: 0;
+  font-size: 0.62rem;
+  min-height: 24px;
+  padding: 2px 5px;
+}
+.skyfall.sheet .window-content .item-upgrades .installed-sigil-actions .infuse-toggle {
+  flex: 1;
+}
+.skyfall.sheet .window-content .item-upgrades .installed-sigil-actions .infuse-toggle[aria-pressed="true"] {
+  border-color: var(--imbuement-orange);
+  color: #fff2e8;
+}
+.skyfall.sheet .window-content .item-upgrades .installed-sigil-actions .remove-sigil {
+  flex: 0 0 28px;
+}
+.skyfall.sheet .window-content .item-upgrades .workbench-item {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  text-align: center;
+}
+.skyfall.sheet .window-content .item-upgrades .workbench-item > strong {
+  font-size: 0.75rem;
+  margin-top: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.skyfall.sheet .window-content .item-upgrades .workbench-item > small {
+  color: var(--imbuement-muted);
+  font-size: 0.58rem;
+}
+.skyfall.sheet .window-content .item-upgrades .workbench-item-frame {
+  border: 1px solid var(--imbuement-orange);
+  display: block;
+  height: 76px;
+  padding: 4px;
+  width: 76px;
+}
+.skyfall.sheet .window-content .item-upgrades .workbench-item-frame img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library {
+  background: var(--imbuement-blue-900);
+  border: 1px solid var(--imbuement-line);
+  border-top: 2px solid var(--imbuement-orange);
+  padding: 0 10px 8px;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  font-weight: 700;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library summary small {
+  color: var(--imbuement-muted);
+  font-size: 0.62rem;
+  font-weight: 400;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library summary i {
+  color: var(--imbuement-orange);
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library-hint,
+.skyfall.sheet .window-content .item-upgrades .sigil-drag-hint {
+  color: var(--imbuement-muted);
+  font-size: 0.68rem;
+  margin: 0 0 7px;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library-card {
+  align-items: center;
+  background: var(--imbuement-blue-950);
+  border-left: 2px solid var(--imbuement-orange);
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  padding: 6px;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library-card > img {
+  border: 1px solid var(--imbuement-line);
+  height: 38px;
+  object-fit: cover;
+  width: 38px;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library-card > button {
+  background: var(--imbuement-blue-800);
+  border: 1px solid var(--imbuement-orange);
+  border-radius: 0;
+  font-size: 0.7rem;
+  min-height: 28px;
+  padding: 3px 8px;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library-copy {
+  min-width: 0;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library-copy > div {
+  display: flex;
+  gap: 8px;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library-copy strong {
+  font-size: 0.75rem;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library-copy span {
+  color: var(--imbuement-orange);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library-copy p {
+  color: var(--imbuement-blue-100);
+  font-size: 0.68rem;
+  margin: 2px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library-copy small {
+  color: var(--imbuement-muted);
+  font-size: 0.6rem;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-library-empty {
+  color: var(--imbuement-muted);
+  font-size: 0.72rem;
+  padding: 10px 4px;
+  text-align: center;
+}
+.skyfall.sheet .window-content .item-upgrades .sigil-drag-hint {
+  border-top: 1px solid var(--imbuement-line);
+  margin: 8px 0 0;
+  padding-top: 7px;
+}
+.skyfall.sheet .window-content .item-upgrades button:hover,
+.skyfall.sheet .window-content .item-upgrades button:focus-visible,
+.skyfall.sheet .window-content .item-upgrades summary:focus-visible {
+  border-color: var(--imbuement-orange);
+  outline: 2px solid var(--imbuement-orange);
+  outline-offset: 1px;
+}
+@media (max-width: 470px) {
+  .skyfall.sheet .window-content .item-upgrades .imbuement-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .skyfall.sheet .window-content .item-upgrades .imbuement-heading > p {
+    text-align: left;
+  }
+  .skyfall.sheet .window-content .item-upgrades .imbuement-board {
+    grid-template-columns: 1fr;
+  }
+  .skyfall.sheet .window-content .item-upgrades .workbench-item {
+    grid-row: 1;
+  }
+  .skyfall.sheet .window-content .item-upgrades .sigil-library-card {
+    grid-template-columns: 38px minmax(0, 1fr);
+  }
+  .skyfall.sheet .window-content .item-upgrades .sigil-library-card > button {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skyfall.sheet .window-content .item-upgrades *,
+  .skyfall.sheet .window-content .item-upgrades *::before,
+  .skyfall.sheet .window-content .item-upgrades *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

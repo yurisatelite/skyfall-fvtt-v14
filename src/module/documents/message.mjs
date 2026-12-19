@@ -170,7 +170,7 @@ export default class SkyfallChatMessage extends ChatMessage {
 					break;
 			}
 		}
-		if (item.type == "guild-ability") {
+		if (item?.type == "guild-ability") {
 			const actions = foundry.utils.getProperty(actor, `system.actions.value`);
 			updateData[`system.actions.value`] = actions - item.system.activation.cost;
 		}

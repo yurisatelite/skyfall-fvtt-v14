@@ -1,7 +1,21 @@
 /**
  * Data schema, attributes, and methods specific to Modification type ActiveEffects.
  */
-export default class Modification extends foundry.abstract.TypeDataModel {
+const MODE_TO_TYPE = { 0: "custom", 1: "multiply", 2: "add", 3: "downgrade", 4: "upgrade", 5: "override" };
+const TYPE_TO_MODE = Object.fromEntries(Object.entries(MODE_TO_TYPE).map(([m, t]) => [t, Number(m)]));
+
+/**
+ * Foundry v14 stores ActiveEffect changes as { key, type, value, phase, priority }.
+ * Skyfall's own modification engine still reads the numeric `mode`, so both are kept in sync.
+ */
+export function syncChangeModeType(change) {
+	if (!change || typeof change !== "object") return change;
+	if (change.type === undefined && change.mode !== undefined) change.type = MODE_TO_TYPE[change.mode] ?? "add";
+	if (change.mode === undefined && change.type !== undefined) change.mode = TYPE_TO_MODE[change.type] ?? 2;
+	return change;
+}
+
+export default class Modification extends (foundry.data.ActiveEffectTypeDataModel ?? foundry.abstract.TypeDataModel) {
 	static _RESOURCES = {
 		hp: { id: "hp", label: "SKYFALL.ACTOR.RESOURCES.HP" },
 		ep: { id: "ep", label: "SKYFALL.ACTOR.RESOURCES.EP" },
@@ -74,11 +88,19 @@ export default class Modification extends foundry.abstract.TypeDataModel {
 			changes: new fields.ArrayField(new fields.SchemaField({
 				key: new fields.StringField({required: true, label: "EFFECT.ChangeKey"}),
 				value: new fields.StringField({required: true, label: "EFFECT.ChangeValue"}),
-				mode: new fields.NumberField({integer: true, initial: CONST.ACTIVE_EFFECT_MODES.ADD,
+				type: new fields.StringField({required: true, blank: false, initial: "add", label: "EFFECT.ChangeMode"}),
+				phase: new fields.StringField({required: true, blank: false, initial: "initial"}),
+				mode: new fields.NumberField({integer: true, initial: CONST.ACTIVE_EFFECT_MODES?.ADD ?? 2,
 					label: "EFFECT.ChangeMode"}),
 				priority: new fields.NumberField()
 			})),
 		}
+	}
+
+	/** @inheritDoc */
+	static migrateData(source) {
+		if (Array.isArray(source?.changes)) source.changes.forEach(syncChangeModeType);
+		return super.migrateData?.(source) ?? source;
 	}
 
 	/**

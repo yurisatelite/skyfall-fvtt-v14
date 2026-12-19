@@ -24,6 +24,7 @@ export default class ItemSheetSkyfall extends SkyfallSheetMixin(ItemSheetV2) {
 		},
 		actions: {
 			heritageTab: ItemSheetSkyfall.#heritageTab,
+			addSigil: ItemSheetSkyfall.#addSigil,
 			infuse: ItemSheetSkyfall.#infuse,
 			deleteSigil: ItemSheetSkyfall.#deleteSigil,
 			promptBenefitsDialog: ItemSheetSkyfall.#promptBenefitsDialog,
@@ -197,6 +198,7 @@ export default class ItemSheetSkyfall extends SkyfallSheetMixin(ItemSheetV2) {
 
 	_parseDropFolder(uuid, itemType) {
 		const folder = fromUuidSync(uuid);
+		if (!folder?.contents) return [];
 		if (!folder.contents.every(i => i.type == itemType)) {
 			ui.notifications.error("SKYFALL2.NOTIFICATION.FolderItemsSameType", { localize: true });
 			return [];
@@ -223,7 +225,7 @@ export default class ItemSheetSkyfall extends SkyfallSheetMixin(ItemSheetV2) {
 
 		if (fieldPath && !foundry.utils.hasProperty(this.document, fieldPath)) return;
 		const items = [];
-		const { type, uuid } = TextEditor.getDragEventData(event);;
+		const { type, uuid } = TextEditor.getDragEventData(event);
 		if (type == "Folder") {
 			items.push(...this._parseDropFolder(uuid, itemType));
 		} else if (type == "Item") {
@@ -237,42 +239,60 @@ export default class ItemSheetSkyfall extends SkyfallSheetMixin(ItemSheetV2) {
 			const { level } = target.closest("[data-level]")?.dataset ?? {};
 			await this._onDropGranted(items, fieldPath, itemType, level);
 		} else if (itemType == 'sigil') {
-			this._onDropSigils(items, fieldPath, itemType);
+			await this._onDropSigils(items, fieldPath);
 		}
 	}
 
-	async _onDropSigils(items, fieldPath, itemType) {
-		const type = this.document.type == 'armor' && this.document.system.type == 'shield' ? 'shield' : this.document.type;
-		const item = await fromUuid(items.pop());
-
-		if (!item || type != item.system.equipment) {
-			console.log(item, type);
-			return ui.notifications.error("NOTIFICATIONS.InvalidItemSigil", { localize: true });
-		}
-		const updateData = {};
-		updateData[fieldPath] = foundry.utils.getProperty(this.document, fieldPath);
-		if (updateData[fieldPath].find(i => i.uuid == item.uuid)) {
-			return ui.notifications.error("NOTIFICATIONS.DuplicatedItemSigil", { localize: true });
-		}
-		updateData[fieldPath].push({
-			uuid: item.uuid,
-			parentUuid: '',
-			infused: false,
+	async _onDropSigils(items, fieldPath = "system.sigils") {
+		if (!this.isEditable || !fieldPath) return;
+		const equipmentType = this._getSigilEquipmentType();
+		const current = foundry.utils.deepClone(foundry.utils.getProperty(this.document, fieldPath) ?? []);
+		const installed = new Set(current.flatMap(sigil => [sigil.uuid, sigil.parentUuid]).filter(Boolean));
+		const documents = (await Promise.all(items.map(uuid => fromUuid(uuid))))
+			.filter(item => item?.type === "sigil");
+		const compatible = documents.filter(item => item.system.equipment === equipmentType);
+		const pending = new Set(installed);
+		const additions = compatible.filter(item => {
+			if (pending.has(item.uuid)) return false;
+			pending.add(item.uuid);
+			return true;
 		});
 
-		if (this.document.isEmbedded) {
-			const sigil = item.toObject();
-			sigil.system.item = this.document.uuid;
-			const created = await this.document.actor.createEmbeddedDocuments("Item", [sigil]);
-			updateData[fieldPath].pop();
-			updateData[fieldPath].push({
+		if (!compatible.length) {
+			return ui.notifications.error("NOTIFICATIONS.InvalidItemSigil", { localize: true });
+		}
+		if (!additions.length) {
+			return ui.notifications.warn("NOTIFICATIONS.DuplicatedItemSigil", { localize: true });
+		}
+
+		let created = [];
+		try {
+			if (this.document.isEmbedded) {
+				const createData = additions.map(item => {
+					const data = item.toObject();
+					delete data._id;
+					data.system.item = this.document.uuid;
+					data.system.fragments.value = false;
+					return data;
+				});
+				created = await this.document.actor.createEmbeddedDocuments("Item", createData);
+			}
+
+			const refs = additions.map((item, index) => ({
 				uuid: item.uuid,
-				parentUuid: created[0].uuid,
+				parentUuid: created[index]?.uuid ?? "",
 				infused: false,
-			});
-			this.document.update(updateData);
-		} else {
-			return this.document.update(updateData);
+			}));
+			await this.document.update({ [fieldPath]: [...current, ...refs] });
+		} catch (error) {
+			if (created.length && this.document.actor) {
+				await this.document.actor.deleteEmbeddedDocuments("Item", created.map(item => item.id));
+			}
+			throw error;
+		}
+
+		if (compatible.length !== documents.length) {
+			ui.notifications.warn("NOTIFICATIONS.SomeInvalidItemSigils", { localize: true });
 		}
 	}
 
@@ -289,7 +309,7 @@ export default class ItemSheetSkyfall extends SkyfallSheetMixin(ItemSheetV2) {
 			...foundry.utils.getProperty(this.document, fieldPath),
 			...uuids
 		];
-		this.document.update(updateData);
+		await this.document.update(updateData);
 	}
 
 	/* ---------------------------------------- */
@@ -299,6 +319,9 @@ export default class ItemSheetSkyfall extends SkyfallSheetMixin(ItemSheetV2) {
 	/** @override */
 	async _preparePartContext(partId, context) {
 		const doc = this.document;
+		if (partId === "upgrades" && "sigils" in this.document.system) {
+			await this._getSigils(context);
+		}
 		switch (partId) {
 			case "description":
 			// context.tab = context.tabs.behaviors;
@@ -419,7 +442,6 @@ export default class ItemSheetSkyfall extends SkyfallSheetMixin(ItemSheetV2) {
 				await this._getConsume(context);
 			case 'armor':
 			case 'clothing':
-				await this._getSigils(context);
 				break;
 			case 'legacy':
 				context.heritages = {};
@@ -527,25 +549,129 @@ export default class ItemSheetSkyfall extends SkyfallSheetMixin(ItemSheetV2) {
 		context.sigils = {
 			prefix: [],
 			sufix: [],
-		}
-		const sigils = this.document.system.sigils;
+		};
+		const sigils = this.document.system.sigils ?? [];
+		const installedSources = new Set();
+		let activeFragments = 0;
 		for (const sigilData of sigils) {
-			const sigil = await fromUuid(sigilData.parentUuid || sigilData.uuid);
+			installedSources.add(sigilData.uuid);
+			const activeUuid = sigilData.parentUuid || sigilData.uuid;
+			const sigil = await fromUuid(activeUuid);
 			if (!sigil) {
 				context.sigils['prefix'].push({
-					id: '', uuid: (sigilData.parentUuid || sigilData.uuid), name: 'error', label: 'error', infused: false
+					id: "",
+					uuid: activeUuid,
+					name: game.i18n.localize("SKYFALL2.IMBUEMENT.Unavailable"),
+					label: game.i18n.localize("SKYFALL2.IMBUEMENT.Unavailable"),
+					img: "icons/svg/hazard.svg",
+					infused: false,
+					missing: true,
+					fragmentCost: 0,
 				});
 				continue;
-			};
-			const type = sigil.system.type;
+			}			const type = ["prefix", "sufix"].includes(sigil.system.type) ? sigil.system.type : "prefix";
+			const infused = this.document.isEmbedded ? sigil.system.fragments.value : sigilData.infused;
+			const fragmentCost = Number(sigil.system.fragments.amount) || 0;
+			if (infused) activeFragments += fragmentCost;
 			context.sigils[type].push({
 				id: sigil.id,
 				uuid: sigil.uuid,
 				name: sigil.name,
 				label: sigil.name,
-				infused: this.document.isEmbedded ? sigil.system.fragments.value : sigilData.infused
+				img: sigil.img,
+				infused,
+				fragmentCost,
+				fragmentLabel: this._getFragmentLabel(fragmentCost),
+				effect: this._getPlainText(sigil.system.effect?.descriptive),
+				mode: game.i18n.localize(`SKYFALL2.IMBUEMENT.${sigil.system.fragments.type === "recharge" ? "Recharge" : "Permanent"}`),
 			});
 		}
+
+		const actorFragments = this.document.actor?.system?.fragments;
+		context.fragmentUsage = actorFragments ? {
+			value: Number(actorFragments.value) || 0,
+			max: Number(actorFragments.max) || 0,
+			meterMax: Math.max(Number(actorFragments.max) || 0, 1),
+			remaining: Math.max((Number(actorFragments.max) || 0) - (Number(actorFragments.value) || 0), 0),
+			overloaded: (Number(actorFragments.value) || 0) > (Number(actorFragments.max) || 0),
+			percent: Math.min(Math.max(((Number(actorFragments.value) || 0) / Math.max(Number(actorFragments.max) || 1, 1)) * 100, 0), 100),
+		} : null;
+		context.imbuementSummary = {
+			active: context.sigils.prefix.filter(sigil => sigil.infused).length + context.sigils.sufix.filter(sigil => sigil.infused).length,
+			fragments: activeFragments,
+		};
+		context.sigilLibrary = await this._getSigilLibrary(installedSources);
+	}
+
+	_getSigilEquipmentType() {
+		return this.document.type === "armor" && this.document.system.type === "shield"
+			? "shield"
+			: this.document.type;
+	}
+
+	_getFragmentLabel(amount) {
+		const key = amount === 1 ? "SKYFALL2.Fragment" : "SKYFALL2.FragmentPl";
+		return `${amount} ${game.i18n.localize(key)}`;
+	}
+
+	_getPlainText(value = "") {
+		return String(value)
+			.replace(/<[^>]*>/g, " ")
+			.replace(/&nbsp;/gi, " ")
+			.replace(/\s+/g, " ")
+			.trim()
+			.slice(0, 180);
+	}
+
+	async _getSigilLibrary(installedSources) {
+		const equipmentType = this._getSigilEquipmentType();
+		const entries = [];
+		const seen = new Set();
+		const addEntry = (entry, uuid, source) => {
+			if (!uuid || seen.has(uuid) || installedSources.has(uuid)) return;
+			const descriptors = entry.system?.descriptors ?? [];
+			const compatibleType = entry.system?.equipment
+				?? descriptors.find(key => SYSTEM.SIGILDESCRIPTOR.GEAR[key]);
+			if (entry.type !== "sigil" || compatibleType !== equipmentType) return;
+			seen.add(uuid);
+			const amount = Number(entry.system?.fragments?.amount) || 0;
+			entries.push({
+				uuid,
+				name: entry.name,
+				img: entry.img || "icons/svg/item-bag.svg",
+				type: entry.system?.type === "sufix" ? "sufix" : "prefix",
+				typeLabel: game.i18n.localize(entry.system?.type === "sufix" ? "SKYFALL2.SIGIL.Sufix" : "SKYFALL2.SIGIL.Prefix"),
+				fragmentLabel: this._getFragmentLabel(amount),
+				mode: game.i18n.localize(`SKYFALL2.IMBUEMENT.${entry.system?.fragments?.type === "recharge" ? "Recharge" : "Permanent"}`),
+				effect: this._getPlainText(entry.system?.effect?.descriptive),
+				source,
+			});
+		};
+
+		for (const item of game.items) {
+			if (!item.testUserPermission(game.user, "OBSERVER")) continue;
+			addEntry(item, item.uuid, game.i18n.localize("SKYFALL2.IMBUEMENT.WorldItems"));
+		}
+
+		const packs = game.packs.filter(pack => {
+			if (pack.documentName !== "Item") return false;
+			if (typeof pack.testUserPermission === "function") return pack.testUserPermission(game.user, "OBSERVER");
+			return pack.visible;
+		});
+		for (const pack of packs) {
+			try {
+				const index = await pack.getIndex({
+					fields: ["type", "img", "system.type", "system.descriptors", "system.fragments.amount", "system.fragments.type", "system.effect.descriptive"]
+				});
+				for (const entry of index) {
+					addEntry(entry, `Compendium.${pack.collection}.${entry._id}`, pack.metadata.label);
+				}
+			} catch (error) {
+				console.warn(`SKYFALL | Unable to index sigils from ${pack.collection}`, error);
+			}
+		}
+
+		return entries.sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name, game.i18n.lang));
 	}
 
 	/* ---------------------------------------- */
@@ -572,52 +698,61 @@ export default class ItemSheetSkyfall extends SkyfallSheetMixin(ItemSheetV2) {
 		this.render();
 	}
 
+	static async #addSigil(event, target) {
+		if (!this.isEditable) return;
+		const { uuid } = target.dataset;
+		if (!uuid) return;
+		await this._onDropSigils([uuid], "system.sigils");
+	}
+
 	/**
 	 * Handle click events to infuse a sigil.
 	 * @param {Event} event             The initiating click event.
 	 * @param {HTMLElement} target      The current target of the event listener.
 	 */
 	static async #infuse(event, target) {
-		const uuid = target.closest('li').dataset.uuid;
-		const parsed = foundry.utils.parseUuid(uuid);
-		if (parsed.embedded.includes("Item")) {
-			const item = await fromUuid(uuid);
-			const current = foundry.utils.getProperty(item, 'system.fragments.value');
-			await item.update({ "system.fragments.value": !current });
+		if (!this.isEditable) return;
+		const uuid = target.closest("[data-sigil-uuid]")?.dataset.sigilUuid;
+		if (!uuid) return;
+		const sigils = foundry.utils.deepClone(this.document.system.sigils ?? []);
+		const reference = sigils.find(sigil => sigil.uuid === uuid || sigil.parentUuid === uuid);
+		if (!reference) return;
+
+		if (reference.parentUuid) {
+			const item = await fromUuid(reference.parentUuid);
+			if (!item) return ui.notifications.error("SKYFALL2.IMBUEMENT.Unavailable", { localize: true });
+			await item.update({ "system.fragments.value": !item.system.fragments.value });
 		} else {
-			const sigils = this.document.system.sigils;
-			const updateData = {};
-			updateData['system.sigils'] = sigils.reduce((acc, sigil) => {
-				if (sigil.uuid == uuid) {
-					sigil.infused = !sigil.infused;
-				}
-				acc.push(sigil);
-				return acc;
-			}, []);
-			await this.document.update(updateData);
+			reference.infused = !reference.infused;
+			await this.document.update({ "system.sigils": sigils });
 		}
-		this.render();
 	}
 
 	static async #deleteSigil(event, target) {
-		const uuid = target.closest('li').dataset.uuid;
-		const sigils = this.document.system.sigils;
+		if (!this.isEditable) return;
+		const uuid = target.closest("[data-sigil-uuid]")?.dataset.sigilUuid;
+		if (!uuid) return;
+		const sigils = foundry.utils.deepClone(this.document.system.sigils ?? []);
 		const deleteDocuments = [];
-		const updateData = {};
-		updateData['system.sigils'] = sigils.reduce((acc, sigil) => {
+		const nextSigils = sigils.reduce((acc, sigil) => {
 			if (sigil.uuid == uuid || sigil.parentUuid == uuid) {
 				if (sigil.parentUuid) {
-					const partenId = foundry.utils.parseUuid(sigil.parentUuid);
-					if (partenId) deleteDocuments.push(partenId.id);
+					const parentId = foundry.utils.parseUuid(sigil.parentUuid);
+					if (parentId?.id) deleteDocuments.push(parentId.id);
 				}
 				return acc;
 			}
 			acc.push(sigil);
 			return acc;
 		}, []);
-		this.document.update(updateData);
-		if (this.document.actor) {
-			this.document.actor.deleteEmbeddedDocuments("Item", deleteDocuments);
+		await this.document.update({ "system.sigils": nextSigils });
+		try {
+			if (this.document.actor && deleteDocuments.length) {
+				await this.document.actor.deleteEmbeddedDocuments("Item", deleteDocuments);
+			}
+		} catch (error) {
+			await this.document.update({ "system.sigils": sigils });
+			throw error;
 		}
 	}
 

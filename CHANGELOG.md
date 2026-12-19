@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 1.1.0 (v14)
+- Compatibilidade com Foundry VTT v14: efeitos ativos (`changes` com `type`/`phase`), mantendo o `mode` numerico usado pelo motor de modificacoes.
+- Ficha de Item. Aba de Aprimoramentos: biblioteca de Sigilos, botao de adicionar, custo em fragmentos e medidor de uso (ajustes locais).
+- Mensagens. Corrigido erro ao rolar Teste de Morte (mensagem sem item).
+
 ## 1.0.1
 - Ficha de Personagem. Corrigido. Items na aba de Características não eram arrastáveis.
 - Ficha de Personagem. Corrigido. Um bug fazia com que somente a primeira Herança do Legado era aninhada, enquanto as outras eram colocadas em "Bônus".

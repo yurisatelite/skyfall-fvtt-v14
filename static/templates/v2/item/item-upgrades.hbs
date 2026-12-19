@@ -1,33 +1,64 @@
-<section class="tab item-{{tab.id}} {{tab.cssClass}} flexcol" data-tab="{{tab.id}}" data-group="{{tab.group}}">
+<section class="tab item-{{tab.id}} {{tab.cssClass}} flexcol item-upgrades imbuement-workbench" data-tab="{{tab.id}}" data-group="{{tab.group}}">
+	<header class="imbuement-heading">
+		<div><p class="imbuement-kicker">{{localize "SKYFALL2.IMBUEMENT.EquipmentUpgrade"}}</p><h2>{{localize "SKYFALL2.IMBUEMENT.Workbench"}}</h2></div>
+		<p>{{localize "SKYFALL2.IMBUEMENT.WorkbenchHint"}}</p>
+	</header>
+	{{#if fragmentUsage}}
+		<section class="fragment-status {{#if fragmentUsage.overloaded}}is-overloaded{{/if}}" aria-label="{{localize "SKYFALL2.IMBUEMENT.CharacterFragments"}}">
+			<div class="fragment-status-line"><h3>{{localize "SKYFALL2.IMBUEMENT.CharacterFragments"}}</h3><strong>{{fragmentUsage.value}} / {{fragmentUsage.max}}</strong></div>
+			<meter min="0" max="{{fragmentUsage.meterMax}}" value="{{fragmentUsage.value}}">{{fragmentUsage.value}} / {{fragmentUsage.max}}</meter>
+			<p>{{#if fragmentUsage.overloaded}}{{localize "SKYFALL2.IMBUEMENT.Overloaded"}}{{else}}{{localize "SKYFALL2.IMBUEMENT.AvailableFragments" amount=fragmentUsage.remaining}}{{/if}}</p>
+		</section>
+	{{else}}
+		<p class="fragment-status is-unbound"><i class="fa-solid fa-link-slash" aria-hidden="true"></i> {{localize "SKYFALL2.IMBUEMENT.UnboundHint"}}</p>
+	{{/if}}
 
-
-	{{!-- SIGILS --}}
 	{{#if (isDefined system.sigils)}}
-		<fieldset class="flexrow sigils">
-			<legend>{{localize "TYPES.Item.sigilPl"}}</legend>
-			{{#each sigils as | list type | }}
-				<ol class="plain flexcol flex-start sigil-drop-area" data-field-path="system.sigils" data-item-type="sigil">
-					<li><label>
-							{{#if (eq type 'prefix' ) }}
-								{{localize "SKYFALL2.SIGIL.Prefix"}}
-							{{else}}
-								{{localize "SKYFALL2.SIGIL.Sufix"}}
-							{{/if}}
-						</label></li>
-					{{#each list as | sigil |}}
-						<li class="sigil flexrow" data-uuid="{{sigil.uuid}}">
-							<div class="item-name flex2">{{sigil.label}}</div>
-							<div class="item-controls flex0">
-								<a data-action="infuse">
-									{{localize "SKYFALL2.Infused"}}
-									{{{ifThen sigil.infused  @root.SYSTEM.icons.squarefill @root.SYSTEM.icons.square}}}
-								</a>
-								<a data-action="deleteSigil">&nbsp;{{{@root.SYSTEM.icons.delete}}}</a>
-							</div>
-						</li>
-					{{/each}}
-				</ol>
-			{{/each }}
-		</fieldset>
+		<section class="imbuement-board" aria-label="{{localize "SKYFALL2.IMBUEMENT.Workbench"}}">
+			<ol class="plain sigil-slot-list" data-field-path="system.sigils" data-item-type="sigil" aria-label="{{localize "SKYFALL2.IMBUEMENT.PrefixSlots"}}">
+				<li class="sigil-slot-heading"><span>{{localize "SKYFALL2.SIGIL.Prefix"}}</span><small>{{localize "SKYFALL2.IMBUEMENT.DropOrChoose"}}</small></li>
+				{{#each sigils.prefix as |sigil|}}
+					<li class="installed-sigil {{#if sigil.infused}}is-infused{{/if}} {{#if sigil.missing}}is-missing{{/if}}" data-sigil-uuid="{{sigil.uuid}}">
+						<img src="{{sigil.img}}" alt="" />
+						<div class="installed-sigil-copy"><strong>{{sigil.label}}</strong>{{#unless sigil.missing}}<small>{{sigil.fragmentLabel}} · {{sigil.mode}}</small>{{/unless}}</div>
+						{{#if @root.isEditable}}<div class="installed-sigil-actions">
+							<button type="button" class="infuse-toggle" data-action="infuse" aria-pressed="{{sigil.infused}}" aria-label="{{localize "SKYFALL2.IMBUEMENT.ToggleSigil" name=sigil.name}}"><i class="fa-solid {{#if sigil.infused}}fa-bolt{{else}}fa-power-off{{/if}}" aria-hidden="true"></i><span>{{#if sigil.infused}}{{localize "SKYFALL2.IMBUEMENT.Infused"}}{{else}}{{localize "SKYFALL2.IMBUEMENT.NotInfused"}}{{/if}}</span></button>
+							<button type="button" class="remove-sigil" data-action="deleteSigil" aria-label="{{localize "SKYFALL2.IMBUEMENT.RemoveSigil" name=sigil.name}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+						</div>{{/if}}
+					</li>
+				{{else}}<li class="empty-sigil-slot"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>{{localize "SKYFALL2.IMBUEMENT.EmptyPrefix"}}</span></li>{{/each}}
+			</ol>
+
+			<div class="workbench-item"><span class="workbench-item-frame"><img src="{{item.img}}" alt="{{item.name}}" /></span><strong>{{item.name}}</strong><small>{{localize "SKYFALL2.IMBUEMENT.ActiveSummary" active=imbuementSummary.active fragments=imbuementSummary.fragments}}</small></div>
+
+			<ol class="plain sigil-slot-list" data-field-path="system.sigils" data-item-type="sigil" aria-label="{{localize "SKYFALL2.IMBUEMENT.SuffixSlots"}}">
+				<li class="sigil-slot-heading"><span>{{localize "SKYFALL2.SIGIL.Sufix"}}</span><small>{{localize "SKYFALL2.IMBUEMENT.DropOrChoose"}}</small></li>
+				{{#each sigils.sufix as |sigil|}}
+					<li class="installed-sigil {{#if sigil.infused}}is-infused{{/if}} {{#if sigil.missing}}is-missing{{/if}}" data-sigil-uuid="{{sigil.uuid}}">
+						<img src="{{sigil.img}}" alt="" />
+						<div class="installed-sigil-copy"><strong>{{sigil.label}}</strong>{{#unless sigil.missing}}<small>{{sigil.fragmentLabel}} · {{sigil.mode}}</small>{{/unless}}</div>
+						{{#if @root.isEditable}}<div class="installed-sigil-actions">
+							<button type="button" class="infuse-toggle" data-action="infuse" aria-pressed="{{sigil.infused}}" aria-label="{{localize "SKYFALL2.IMBUEMENT.ToggleSigil" name=sigil.name}}"><i class="fa-solid {{#if sigil.infused}}fa-bolt{{else}}fa-power-off{{/if}}" aria-hidden="true"></i><span>{{#if sigil.infused}}{{localize "SKYFALL2.IMBUEMENT.Infused"}}{{else}}{{localize "SKYFALL2.IMBUEMENT.NotInfused"}}{{/if}}</span></button>
+							<button type="button" class="remove-sigil" data-action="deleteSigil" aria-label="{{localize "SKYFALL2.IMBUEMENT.RemoveSigil" name=sigil.name}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+						</div>{{/if}}
+					</li>
+				{{else}}<li class="empty-sigil-slot"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>{{localize "SKYFALL2.IMBUEMENT.EmptySuffix"}}</span></li>{{/each}}
+			</ol>
+		</section>
+
+		<details class="sigil-library" open>
+			<summary><span><i class="fa-solid fa-book" aria-hidden="true"></i> {{localize "SKYFALL2.IMBUEMENT.Library"}}</span><small>{{localize "SKYFALL2.IMBUEMENT.LibrarySources"}}</small></summary>
+			<p class="sigil-library-hint">{{localize "SKYFALL2.IMBUEMENT.LibraryHint"}}</p>
+			<ul class="plain sigil-library-list">
+				{{#each sigilLibrary as |sigil|}}
+					<li class="sigil-library-card">
+						<img src="{{sigil.img}}" alt="" />
+						<div class="sigil-library-copy"><div><strong>{{sigil.name}}</strong><span>{{sigil.typeLabel}}</span></div><p>{{#if sigil.effect}}{{sigil.effect}}{{else}}{{localize "SKYFALL2.IMBUEMENT.NoDescription"}}{{/if}}</p><small>{{sigil.fragmentLabel}} · {{sigil.mode}} · {{sigil.source}}</small></div>
+						{{#if @root.isEditable}}<button type="button" data-action="addSigil" data-uuid="{{sigil.uuid}}" aria-label="{{localize "SKYFALL2.IMBUEMENT.AddSigil" name=sigil.name}}"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "SKYFALL2.IMBUEMENT.Add"}}</button>{{/if}}
+					</li>
+				{{else}}<li class="sigil-library-empty"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{localize "SKYFALL2.IMBUEMENT.EmptyLibrary"}}</li>{{/each}}
+			</ul>
+			<p class="sigil-drag-hint"><i class="fa-solid fa-up-down-left-right" aria-hidden="true"></i> {{localize "SKYFALL2.IMBUEMENT.DragHint"}}</p>
+		</details>
 	{{/if}}
 </section>
