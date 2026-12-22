@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 1.1.3
+- Foundry v14. Corrigido: ligar a protecao de um atributo zerava o valor, e mudar o atributo desligava a protecao. ATENCAO: atributos que ja foram zerados precisam ser digitados de novo.
+- Foundry v14. Corrigido: editar um campo de uma rolagem apagava os outros campos dela.
+- Foundry v14. Corrigido: um valor invalido nesses campos gerava outro erro no lugar da mensagem de validacao (`ModelValidationError` nao existe mais).
+- Fichas. Corrigido: arrastar itens, magias ou efeitos para a ficha falhava com `_id: may not be undefined`.
+- Ficha de Habilidade. Corrigido: a migracao dava erro com dados parciais de ataque.
+- Identidades e Classe. Corrigido: a migracao de dados nao devolvia o resultado.
+- Mensagens. Corrigido: enviar um Sigilo para o chat gerava erro.
+- Corrigido: usar uma habilidade com rolagem do tipo Formula (ex.: Necromancia Aprimorada) gerava erro.
+- Corrigido: Detonacao Ruidosa e Ataque da Muralha geravam erro ao usar.
+- Rolagens. Corrigido: termos sem rotulo mostravam "undefined" e o dano perdia o tipo.
+
 ## 1.1.2
 - Corrigido: usar habilidade de uma criatura (sem PE, catarse ou sombra) gerava erro e interrompia o gasto de recursos.
 

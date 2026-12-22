@@ -128,7 +128,7 @@ export default class SkyfallItem extends Item {
 		const catharsis = this.type == 'feature' && this.system.catharsis;
 		const regex = new RegExp(/\(|\)|Melancolia|Evento Marcante|Lema de Guilda|Maldição/gi);
 		const name = catharsis ? this.name.replaceAll(regex, '') : this.name;
-		const description = this.system.description.value;
+		const description = this.system.description?.value ?? this.system.effect?.descriptive ?? '';
 		ChatMessage.create({
 			content: catharsis ? description : `<h3>${name}</h3>${description}`,
 			flavor: catharsis ? `<h1>${name}</h1>` : '',

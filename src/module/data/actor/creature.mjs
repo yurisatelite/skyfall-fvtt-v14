@@ -964,7 +964,7 @@ export default class Creature extends foundry.abstract.TypeDataModel {
 
 	_getRollBonuses(type, descriptors) {
 		const rollData = this.parent?.getRollData();
-		const bonuses = this.modifiers.roll[type].bonus.filter( i => {
+		const bonuses = (this.modifiers.roll[type]?.bonus ?? []).filter( i => {
 			if ( !i.descriptors ) return true;
 			if ( !i.descriptors.split(' ').every( d => descriptors.includes(d) ) ) return false;
 			return true;
@@ -986,7 +986,7 @@ export default class Creature extends foundry.abstract.TypeDataModel {
 	_getRollModifiers(type, descriptors) {
 		const rollData = this.parent?.getRollData();
 		
-		const modifiers = this.modifiers.roll[type].mod.filter( i => {
+		const modifiers = (this.modifiers.roll[type]?.mod ?? []).filter( i => {
 			if ( !i.descriptors ) return true;
 			if ( !i.descriptors.split(' ').every( d => descriptors.includes(d) ) ) return false;
 			return true;

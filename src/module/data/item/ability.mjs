@@ -209,7 +209,6 @@ export default class Ability extends foundry.abstract.TypeDataModel {
 		if ( foundry.utils.hasProperty(source, 'activation.recharge') ) {
 			// console.warn('activation.recharge', source.activation.recharge);
 			if ( foundry.utils.getType(source.activation.recharge) == 'boolean' ) {
-				console.warn( source.activation.recharge );
 				source.activation.recharge = source.activation.recharge ? 1 : null;
 			}
 		}
@@ -222,7 +221,7 @@ export default class Ability extends foundry.abstract.TypeDataModel {
 			if ( type === null && ability === null ){
 				// NEW ITEM
 				source.attack.ability = '';
-			} else if ( type !== null && ability == null ){
+			} else if ( typeof type === 'string' && ability == null ){
 				const AttackAbilities = {
 					magic: {id: 'magic', label:'SKYFALL2.ABILITY.Spellcasting'},
 					...SYSTEM.abilities,
@@ -233,7 +232,7 @@ export default class Ability extends foundry.abstract.TypeDataModel {
 				} else {
 					source.attack.ability = '';
 				}
-			} else if ( ability !== null && ability.startsWith('@') ){
+			} else if ( typeof ability === 'string' && ability.startsWith('@') ){
 				source.attack.ability = ability.replace('@','');
 			}
 		}

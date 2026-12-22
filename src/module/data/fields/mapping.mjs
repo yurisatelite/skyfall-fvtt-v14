@@ -1,3 +1,5 @@
+import { IS_V14 } from "../../helpers/compat-v14.mjs";
+
 /**
  * This Class is from the DND5E project
  * https://github.com/foundryvtt/dnd5e/
@@ -89,8 +91,27 @@ export default class MappingField extends foundry.data.fields.ObjectField {
 	/* -------------------------------------------- */
 
 	/** @inheritdoc */
-	_cleanType(value, options) {
-		Object.entries(value).forEach(([k, v]) => value[k] = this.model.clean(v, options));
+	_cleanType(value, options, _state) {
+		if ( !IS_V14 ) {
+			Object.entries(value).forEach(([k, v]) => value[k] = this.model.clean(v, options));
+			return value;
+		}
+		// No v14 a limpeza parcial depende de `_state.source`. Sem ele cada chave atualizada volta aos valores
+		// iniciais: ligar a protecao zerava o atributo, mudar o atributo desligava a protecao.
+		const { DataFieldOperator, ForcedReplacement } = foundry.data.operators;
+		value = super._cleanType(value, options, _state);
+		const full = Object.freeze({...options, partial: false});
+		for ( const [k, v] of Object.entries(value) ) {
+			const source = _state?.source?.[k];
+			const inner = {..._state, source};
+			if ( v instanceof DataFieldOperator ) {
+				if ( v instanceof ForcedReplacement ) {
+					DataFieldOperator.set(v, this.model.clean(DataFieldOperator.get(v), full, inner));
+				}
+			}
+			// Chave nova: sem valor anterior, precisa nascer completa.
+			else value[k] = this.model.clean(v, source ? options : full, inner);
+		}
 		return value;
 	}
 
@@ -125,7 +146,9 @@ export default class MappingField extends foundry.data.fields.ObjectField {
 	_validateType(value, options={}) {
 		if ( foundry.utils.getType(value) !== "Object" ) throw new Error("must be an Object");
 		const errors = this._validateValues(value, options);
-		if ( !foundry.utils.isEmpty(errors) ) throw new foundry.data.fields.ModelValidationError(errors);
+		if ( foundry.utils.isEmpty(errors) ) return;
+		if ( !IS_V14 ) throw new foundry.data.fields.ModelValidationError(errors);
+		throw new Error(Object.entries(errors).map(([k, e]) => `${k}: ${e.message ?? e}`).join("; "));
 	}
 
 	/* -------------------------------------------- */
@@ -139,6 +162,7 @@ export default class MappingField extends foundry.data.fields.ObjectField {
 	_validateValues(value, options) {
 		const errors = {};
 		for ( const [k, v] of Object.entries(value) ) {
+			if ( IS_V14 && (v instanceof foundry.data.operators.DataFieldOperator) ) continue; // Remocao/substituicao de chave
 			const error = this.model.validate(v, options);
 			if ( error ) errors[k] = error;
 		}

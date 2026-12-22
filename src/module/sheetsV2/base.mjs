@@ -442,7 +442,7 @@ export const SkyfallSheetMixin = Base => {
 					return;
 			}
 			if (this.document.documentName == "Actor" && item.type == "sigil") return;
-			foundry.utils.mergeObject(itemData, modification, { performDeletions: true });
+			for (const key of Object.keys(modification)) foundry.utils.deleteProperty(itemData, key.replace("-=", ""));
 			getDocumentClass(type).create(itemData, { parent: this.document });
 		}
 

@@ -27,7 +27,9 @@ export default class SkyfallRoll extends Roll {
 		options.type = itemRoll.type;
 
 		for (const term of itemRoll.terms) {
-			terms.push(`${term.expression}[${term.flavor}|${term.data}|${term.source}]`);
+			// O texto pode ja trazer a etiqueta (ex.: "@dr[bludgeoning]"); duas etiquetas seguidas nao sao aceitas.
+			const [, expression, label] = String(term.expression ?? "").match(/^(.*?)(?:\[([^\[\]]*)\])?$/s) ?? [null, term.expression, ""];
+			terms.push(`${expression}[${term.flavor || label || ""}|${term.data ?? ""}|${term.source ?? ""}]`);
 		}
 		return new this(terms.join(' + '), data, options);
 	}
@@ -53,7 +55,7 @@ export default class SkyfallRoll extends Roll {
 	}
 
 	get type() {
-		if (this.terms[0].faces == 20) return "d20";
+		if (this.terms[0]?.faces == 20) return "d20";
 		else return "damage";
 	}
 	get transformers() {
