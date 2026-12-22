@@ -240,6 +240,19 @@ export default class SkyfallCharacterSheet extends SkyfallSheetMixin(ActorSheetV
 	/* RENDER                                   */
 	/* ---------------------------------------- */
 
+	/** Attribute field being edited while the sheet is redrawn. */
+	#editing = null;
+	#redrawing = false;
+
+	/** @inheritdoc*/
+	async _preRender(context, options) {
+		await super._preRender(context, options);
+		const active = document.activeElement;
+		const name = this.element?.contains(active) ? active.dataset.sourceName : null;
+		this.#editing = name ? { name, value: active.value, dirty: active.value !== active.dataset.sourceValue } : null;
+		this.#redrawing = true;
+	}
+
 	/** @inheritdoc*/
 	async _onRender(context, options) {
 		await super._onRender(context, options);
@@ -252,9 +265,28 @@ export default class SkyfallCharacterSheet extends SkyfallSheetMixin(ActorSheetV
 				sf.value = sf.dataset.sourceValue;
 			});
 			sf.addEventListener("focusout", (ev) => {
+				if (this.#redrawing) return;
+				// A value restored after a redraw does not fire "change" by itself.
+				if (sf.dataset.restored && sf.value !== sf.dataset.sourceValue) {
+					delete sf.dataset.restored;
+					sf.dispatchEvent(new Event("change", { bubbles: true }));
+				}
 				this.render();
 			});
+			sf.addEventListener("change", () => delete sf.dataset.restored);
 		}
+
+		this.#redrawing = false;
+		const editing = this.#editing;
+		this.#editing = null;
+		if (!editing) return;
+		const field = [...sourceFields].find(sf => sf.dataset.sourceName === editing.name);
+		if (!field) return;
+		field.focus();
+		if (editing.dirty) {
+			field.value = editing.value;
+			field.dataset.restored = "1";
+		} else field.select?.();
 	}
 
 	/** @override */

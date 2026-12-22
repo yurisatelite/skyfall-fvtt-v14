@@ -127,6 +127,38 @@ export const SkyfallSheetMixin = Base => {
 		_onFirstRender(context, options) {
 			super._onFirstRender(context, options);
 			this._setupContextMenu();
+			this.element.addEventListener("pointerdown", () => this.#holdRender(), { capture: true });
+		}
+
+		/**
+		 * Pending press on the sheet. Redrawing between press and release replaces the button under the
+		 * pointer and the browser discards the click.
+		 * @type {Promise<void>|null}
+		 */
+		#press = null;
+
+		#holdRender() {
+			if (this.#press) return;
+			this.#press = new Promise(resolve => {
+				const events = ["pointerup", "pointercancel", "dragend"];
+				const release = () => {
+					clearTimeout(limit);
+					for (const e of events) window.removeEventListener(e, release, true);
+					// The click event is dispatched right after pointerup.
+					setTimeout(() => {
+						this.#press = null;
+						resolve();
+					}, 0);
+				};
+				const limit = setTimeout(release, 2000);
+				for (const e of events) window.addEventListener(e, release, true);
+			});
+		}
+
+		/** @inheritDoc */
+		async render(options, _options) {
+			if (this.#press) await this.#press;
+			return super.render(options, _options);
 		}
 
 		/** @override */

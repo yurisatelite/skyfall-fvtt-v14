@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 1.1.4
+- Fichas. Corrigido: clicar em um botao logo depois de editar um valor perdia o clique (ex.: mudar DES e ligar a protecao).
+- Ficha de Personagem. Corrigido: passar direto de um atributo para outro perdia o cursor.
+
 ## 1.1.3
 - Foundry v14. Corrigido: ligar a protecao de um atributo zerava o valor, e mudar o atributo desligava a protecao. ATENCAO: atributos que ja foram zerados precisam ser digitados de novo.
 - Foundry v14. Corrigido: editar um campo de uma rolagem apagava os outros campos dela.
